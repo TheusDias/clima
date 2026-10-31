@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Previsão do tempo simples, criada para estudar TypeScript e consumo de APIs."
+    />
+    <title>Clima — previsão do tempo</title>
+  </head>
+  <body>
+    <main class="app">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Projeto de estudo</p>
+          <h1>Clima</h1>
+        </div>
+        <button
+          id="unit-toggle"
+          class="unit-toggle"
+          type="button"
+          aria-label="Alternar unidade de temperatura"
+        >
+          °C
+        </button>
+      </header>
+
+      <form id="search-form" class="search" role="search">
+        <label class="sr-only" for="city-input">Cidade</label>
+        <input
+          id="city-input"
+          type="search"
+          placeholder="Busque uma cidade (ex.: Recife)"
+          autocomplete="off"
+          required
+        />
+        <button type="submit">Buscar</button>
+      </form>
+
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+
+      <section id="weather" class="weather" hidden>
+        <article class="card current">
+          <div class="current-main">
+            <span id="current-icon" class="current-icon" aria-hidden="true"></span>
+            <div>
+              <p id="location" class="location"></p>
+              <p id="condition" class="condition"></p>
+              <p id="temperature" class="temperature"></p>
+              <p id="apparent" class="muted"></p>
+            </div>
+          </div>
+
+          <dl class="details">
+            <div>
+              <dt>Umidade</dt>
+              <dd id="humidity"></dd>
+            </div>
+            <div>
+              <dt>Vento</dt>
+              <dd id="wind"></dd>
+            </div>
+            <div>
+              <dt>Atualizado</dt>
+              <dd id="updated"></dd>
+            </div>
+          </dl>
+        </article>
+
+        <section class="forecast" aria-labelledby="forecast-title">
+          <h2 id="forecast-title">Próximos 7 dias</h2>
+          <div id="forecast-list" class="forecast-list"></div>
+        </section>
+      </section>
+
+      <footer class="footer">
+        Dados por
+        <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>
+      </footer>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
