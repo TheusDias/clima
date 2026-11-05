@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   convertTemperature,
+  convertWind,
   describeWeather,
   formatTemperature,
+  formatWind,
   windDirection,
 } from "./weather";
 
@@ -34,6 +36,25 @@ describe("describeWeather", () => {
 
   it("trata códigos desconhecidos", () => {
     expect(describeWeather(999).label).toBe("Condição desconhecida");
+  });
+});
+
+describe("convertWind", () => {
+  it("mantém km/h em celsius", () => {
+    expect(convertWind(10, "c")).toBe(10);
+  });
+
+  it("converte km/h para mph", () => {
+    expect(convertWind(10, "f")).toBeCloseTo(6.21, 2);
+    expect(convertWind(100, "f")).toBeCloseTo(62.14, 2);
+  });
+});
+
+describe("formatWind", () => {
+  it("arredonda e adiciona a unidade", () => {
+    expect(formatWind(10, "c")).toBe("10 km/h");
+    expect(formatWind(10, "f")).toBe("6 mph");
+    expect(formatWind(100, "f")).toBe("62 mph");
   });
 });
 

@@ -1,6 +1,19 @@
 import "./styles.css";
-import { ApiError, fetchForecast, searchPlace, type Forecast, type Place } from "./api";
-import { describeWeather, formatTemperature, windDirection, type Unit } from "./weather";
+import {
+  ApiError,
+  fetchForecast,
+  isAbortError,
+  searchPlace,
+  type Forecast,
+  type Place,
+} from "./api";
+import {
+  describeWeather,
+  formatTemperature,
+  formatWind,
+  windDirection,
+  type Unit,
+} from "./weather";
 
 const UNIT_KEY = "clima:unit";
 const LAST_QUERY_KEY = "clima:last-query";
@@ -35,6 +48,7 @@ const input = getElement<HTMLInputElement>("city-input");
 const submitButton = form.querySelector<HTMLButtonElement>("button[type='submit']");
 const unitToggle = getElement<HTMLButtonElement>("unit-toggle");
 const status = getElement<HTMLParagraphElement>("status");
+const skeleton = getElement<HTMLElement>("skeleton");
 const weatherSection = getElement<HTMLElement>("weather");
 const currentIcon = getElement<HTMLSpanElement>("current-icon");
 const locationElement = getElement<HTMLParagraphElement>("location");
@@ -49,17 +63,27 @@ const forecastList = getElement<HTMLDivElement>("forecast-list");
 let unit: Unit = readStorage(UNIT_KEY) === "f" ? "f" : "c";
 let currentPlace: Place | null = null;
 let currentForecast: Forecast | null = null;
+let activeController: AbortController | null = null;
+let latestRequestId = 0;
 
 function setStatus(message: string, kind: "info" | "error" = "info"): void {
   status.textContent = message;
   status.classList.toggle("error", kind === "error");
 }
 
+function setLoading(loading: boolean): void {
+  skeleton.hidden = !loading;
+  weatherSection.hidden = true;
+  if (submitButton) {
+    submitButton.disabled = loading;
+  }
+}
+
 function updateUnitButton(): void {
   unitToggle.textContent = `°${unit.toUpperCase()}`;
   unitToggle.setAttribute(
     "aria-label",
-    unit === "c" ? "Mudar para Fahrenheit" : "Mudar para Celsius",
+    unit === "c" ? "Mudar para Fahrenheit e mph" : "Mudar para Celsius e km/h",
   );
 }
 
@@ -91,7 +115,7 @@ function render(): void {
   temperatureElement.textContent = formatTemperature(current.temperature_2m, unit);
   apparentElement.textContent = `Sensação de ${formatTemperature(current.apparent_temperature, unit)}`;
   humidityElement.textContent = `${current.relative_humidity_2m}%`;
-  windElement.textContent = `${Math.round(current.wind_speed_10m)} km/h ${windDirection(current.wind_direction_10m)}`;
+  windElement.textContent = `${formatWind(current.wind_speed_10m, unit)} ${windDirection(current.wind_direction_10m)}`;
   updatedElement.textContent = current.time.slice(11, 16);
 
   forecastList.replaceChildren();
@@ -136,30 +160,43 @@ function render(): void {
 }
 
 async function search(query: string): Promise<void> {
+  activeController?.abort();
+
+  const controller = new AbortController();
+  activeController = controller;
+  const requestId = ++latestRequestId;
+
   setStatus("Buscando previsão...");
-  weatherSection.hidden = true;
+  setLoading(true);
   currentPlace = null;
   currentForecast = null;
-  if (submitButton) {
-    submitButton.disabled = true;
-  }
 
   try {
-    const place = await searchPlace(query);
-    const forecast = await fetchForecast(place);
+    const place = await searchPlace(query, { signal: controller.signal });
+    const forecast = await fetchForecast(place, { signal: controller.signal });
+
+    if (requestId !== latestRequestId) {
+      return;
+    }
 
     currentPlace = place;
     currentForecast = forecast;
     writeStorage(LAST_QUERY_KEY, query);
     setStatus("");
+    setLoading(false);
     render();
   } catch (error) {
+    if (isAbortError(error) || requestId !== latestRequestId) {
+      return;
+    }
+
     const message =
       error instanceof ApiError ? error.message : "Algo deu errado. Tente novamente.";
     setStatus(message, "error");
+    setLoading(false);
   } finally {
-    if (submitButton) {
-      submitButton.disabled = false;
+    if (requestId === latestRequestId) {
+      activeController = null;
     }
   }
 }

@@ -16,6 +16,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body {
   min-height: 100vh;
   margin: 0;
@@ -139,6 +143,93 @@ h1 {
   display: grid;
   gap: 1.25rem;
   animation: fade-in 350ms ease both;
+}
+
+.skeleton {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.skeleton-card {
+  padding: 1.6rem;
+  border: 1px solid var(--card-border);
+  border-radius: 24px;
+  background: var(--card);
+}
+
+.skeleton-current {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.skeleton-avatar {
+  width: clamp(3.5rem, 12vw, 5.5rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.skeleton-lines {
+  display: grid;
+  flex: 1;
+  gap: 0.7rem;
+}
+
+.skeleton-line {
+  height: 0.9rem;
+  border-radius: 999px;
+}
+
+.skeleton-line-sm {
+  width: 35%;
+}
+
+.skeleton-line-md {
+  width: 55%;
+}
+
+.skeleton-line-lg {
+  width: 45%;
+  height: 2.6rem;
+}
+
+.skeleton-line-title {
+  width: 30%;
+  margin-bottom: 0.9rem;
+}
+
+.skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+  gap: 0.75rem;
+}
+
+.skeleton-day {
+  height: 8.6rem;
+  border-radius: 18px;
+}
+
+.skeleton-avatar,
+.skeleton-line,
+.skeleton-day {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.06) 25%,
+    rgba(255, 255, 255, 0.14) 37%,
+    rgba(255, 255, 255, 0.06) 63%
+  );
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
 }
 
 .card {
@@ -294,7 +385,8 @@ h1 {
     padding-top: 1.5rem;
   }
 
-  .current-main {
+  .current-main,
+  .skeleton-current {
     gap: 1rem;
   }
 

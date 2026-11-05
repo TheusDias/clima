@@ -49,6 +49,17 @@ export function formatTemperature(celsius: number, unit: Unit): string {
   return `${value}°${unit.toUpperCase()}`;
 }
 
+const KMH_TO_MPH = 0.621371;
+
+export function convertWind(kmh: number, unit: Unit): number {
+  return unit === "f" ? kmh * KMH_TO_MPH : kmh;
+}
+
+export function formatWind(kmh: number, unit: Unit): string {
+  const value = Math.round(convertWind(kmh, unit));
+  return `${value} ${unit === "f" ? "mph" : "km/h"}`;
+}
+
 const WIND_DIRECTIONS = ["N", "NE", "L", "SE", "S", "SO", "O", "NO"];
 
 export function windDirection(degrees: number): string {
