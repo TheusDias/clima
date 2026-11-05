@@ -3,6 +3,8 @@
 Projeto de estudo em **TypeScript + Vite** que mostra a previsão do tempo de uma cidade.
 Consome duas APIs públicas da [Open-Meteo](https://open-meteo.com/), sem necessidade de chave:
 
+**Site publicado:** https://clima-nine-mu.vercel.app
+
 - **Geocoding**: transforma o nome da cidade em latitude/longitude.
 - **Forecast**: retorna clima atual e previsão de 7 dias.
 
@@ -66,6 +68,11 @@ A separação é intencional: `api.ts` só fala HTTP, `weather.ts` só tem lógi
 - Persistência simples com `localStorage`.
 - Testes unitários de funções puras e de rede com Vitest.
 - Build de produção com Vite.
+
+## Deploy
+
+Hospedado na **Vercel** (plano Hobby, gratuito). O build é `npm run build` e a saída é `dist/`.
+No momento, o deploy é manual via CLI (`vercel deploy --prod`); a conexão com o GitHub para deploy automático ainda precisa ser autorizada no painel da Vercel.
 
 ## Próximos passos sugeridos
 
